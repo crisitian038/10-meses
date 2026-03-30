@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mis 100 razones ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    background: #060109;
+    overflow: hidden;
+    font-family: 'Jost', sans-serif;
+    cursor: none;
+  }
+
+  #canvas-container {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 30%, #1e0820 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 70%, #1a0412 0%, transparent 50%),
+      radial-gradient(ellipse at 55% 45%, #0e0318 0%, #050109 100%);
+  }
+
+  #custom-cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 180, 190, 0.95);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.25s, height 0.25s, background 0.25s;
+    mix-blend-mode: screen;
+    box-shadow: 0 0 14px rgba(255, 150, 170, 0.7), 0 0 30px rgba(220, 80, 110, 0.3);
+  }
+
+  #custom-cursor.hovering {
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 130, 155, 0.25);
+    border: 1px solid rgba(255, 180, 200, 0.75);
+    box-shadow: 0 0 24px rgba(255, 100, 140, 0.5), 0 0 50px rgba(200, 50, 90, 0.2);
+  }
+
+  #ui-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  #title-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    background:
+      radial-gradient(ellipse at 30% 40%, #1e0820 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 60%, #1a0412 0%, transparent 55%),
+      radial-gradient(ellipse at center, #0e0318 0%, #060109 100%);
+    transition: opacity 1.5s ease;
+  }
+
+  #title-screen .subtitle {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: clamp(10px, 1.2vw, 13px);
+    letter-spacing: 0.4em;
+    color: rgba(220, 160, 175, 0.55);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp 1.5s ease forwards;
+    animation-delay: 0.3s;
+    opacity: 0;
+  }
+
+  #title-screen h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(32px, 5vw, 64px);
+    color: rgba(255, 240, 245, 0.95);
+    letter-spacing: 0.05em;
+    text-align: center;
+    line-height: 1.1;
+    animation: fadeUp 1.5s ease forwards;
+    animation-delay: 0.6s;
+    opacity: 0;
+  }
+
+  #title-screen h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, #f9c5d1 0%, #e8829a 50%, #c9506e 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  #title-screen .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(220, 120, 150, 0.5), transparent);
+    margin: 2.5rem auto;
+    animation: fadeUp 1.5s ease forwards;
+    animation-delay: 0.9s;
+    opacity: 0;
+  }
+
+  #title-screen .enter-btn {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(255, 190, 210, 0.75);
+    border: 1px solid rgba(220, 130, 155, 0.28);
+    background: transparent;
+    padding: 14px 40px;
+    cursor: pointer;
+    pointer-events: all;
+    transition: all 0.4s ease;
+    animation: fadeUp 1.5s ease forwards;
+    animation-delay: 1.2s;
+    opacity: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #title-screen .enter-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(220, 100, 130, 0.07);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  #title-screen .enter-btn:hover::before { transform: scaleX(1); }
+  #title-screen .enter-btn:hover { color: rgba(255, 210, 225, 1); border-color: rgba(220, 130, 155, 0.55); box-shadow: 0 0 30px rgba(200, 80, 120, 0.12); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #star-card {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(420px, 90vw);
+    background: rgba(18, 4, 14, 0.6);
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    border: 1px solid rgba(220, 140, 165, 0.15);
+    border-radius: 2px;
+    padding: 3rem 3rem;
+    z-index: 150;
+    pointer-events: all;
+    display: none;
+    box-shadow:
+      0 0 60px rgba(180, 50, 90, 0.12),
+      0 0 120px rgba(120, 20, 60, 0.08),
+      inset 0 1px 0 rgba(255, 200, 215, 0.07),
+      inset 0 0 40px rgba(180, 50, 90, 0.04);
+  }
+
+  #star-card.visible { display: block; }
+
+  #card-number {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: rgba(220, 140, 165, 0.5);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+  }
+
+  #card-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(22px, 3vw, 32px);
+    line-height: 1.4;
+    color: rgba(255, 240, 245, 0.94);
+    margin-bottom: 2rem;
+    opacity: 0;
+  }
+
+  #card-close {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(210, 130, 155, 0.45);
+    background: none;
+    border: none;
+    cursor: pointer;
+    pointer-events: all;
+    transition: color 0.3s;
+    padding: 0;
+    opacity: 0;
+  }
+
+  #card-close:hover { color: rgba(255, 180, 200, 0.85); }
+
+  #card-line {
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(220, 100, 135, 0.45), rgba(255, 200, 215, 0.15), transparent);
+    margin-bottom: 2rem;
+  }
+
+  #bottom-ui {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    z-index: 100;
+    pointer-events: all;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  #bottom-ui.visible { opacity: 1; }
+
+  .ui-btn {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(220, 160, 180, 0.6);
+    border: 1px solid rgba(200, 110, 140, 0.18);
+    background: rgba(15, 4, 10, 0.45);
+    backdrop-filter: blur(12px);
+    padding: 11px 28px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    border-radius: 1px;
+  }
+
+  .ui-btn:hover {
+    color: rgba(255, 200, 215, 0.95);
+    border-color: rgba(220, 110, 145, 0.4);
+    background: rgba(180, 50, 90, 0.08);
+    box-shadow: 0 0 20px rgba(200, 60, 100, 0.1);
+  }
+
+  #star-counter {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(200, 130, 155, 0.3);
+    padding: 0 8px;
+  }
+
+  #hint {
+    position: fixed;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(210, 140, 165, 0.32);
+    z-index: 100;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1s ease;
+    white-space: nowrap;
+  }
+
+  #hint.visible { opacity: 1; }
+
+  canvas { display: block; }
+
+  #loading {
+    position: fixed;
+    inset: 0;
+    background: #060109;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    transition: opacity 1s ease;
+  }
+
+  #loading span {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 11px;
+    letter-spacing: 0.5em;
+    color: rgba(180, 160, 220, 0.4);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><span>Cargando el universo...</span></div>
+<div id="canvas-container"></div>
+<div id="custom-cursor"></div>
+
+<div id="title-screen">
+  <p class="subtitle">Para ti, con todo mi amor</p>
+  <h1>100 razones<br>por las que te <em>amo</em></h1>
+  <div class="divider"></div>
+  <button class="enter-btn" id="enter-btn">Explorar el universo</button>
+</div>
+
+<div id="ui-overlay">
+  <div id="hint">Haz clic en cualquier estrella para descubrir un secreto</div>
+
+  <div id="star-card">
+    <div id="card-number"></div>
+    <div id="card-text"></div>
+    <div id="card-line"></div>
+    <button id="card-close">Cerrar &nbsp;✕</button>
+  </div>
+
+  <div id="bottom-ui">
+    <button class="ui-btn" id="random-btn">Sorpréndeme</button>
+    <span id="star-counter">100 estrellas</span>
+    <button class="ui-btn" id="reset-btn">Vista general</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+const REASONS = [
+  { id: 1, text: "Amo tu sonrisa" },
+  { id: 2, text: "Amo tu mirada" },
+  { id: 3, text: "Amo tu forma de ser" },
+  { id: 4, text: "Amo cómo me hablas" },
+  { id: 5, text: "Amo cómo me escuchas" },
+  { id: 6, text: "Amo tu voz" },
+  { id: 7, text: "Amo tu risa" },
+  { id: 8, text: "Amo tu paciencia" },
+  { id: 9, text: "Amo tu forma de pensar" },
+  { id: 10, text: "Amo tu corazón" },
+  { id: 11, text: "Amo tu sinceridad" },
+  { id: 12, text: "Amo tu ternura" },
+  { id: 13, text: "Amo tu apoyo" },
+  { id: 14, text: "Amo tu compañía" },
+  { id: 15, text: "Amo tu presencia" },
+  { id: 16, text: "Amo cómo me haces sentir" },
+  { id: 17, text: "Amo tu cariño" },
+  { id: 18, text: "Amo tu forma de amar" },
+  { id: 19, text: "Amo tu dulzura" },
+  { id: 20, text: "Amo tu forma de escuchar" },
+  { id: 21, text: "Amo tu atención" },
+  { id: 22, text: "Amo tu apoyo en los momentos difíciles" },
+  { id: 23, text: "Amo tu forma de animarme" },
+  { id: 24, text: "Amo tu tranquilidad" },
+  { id: 25, text: "Amo tu energía" },
+  { id: 26, text: "Amo tu forma de ser conmigo" },
+  { id: 27, text: "Amo tu lealtad" },
+  { id: 28, text: "Amo tu manera de pensar" },
+  { id: 29, text: "Amo tu esfuerzo" },
+  { id: 30, text: "Amo tu sensibilidad" },
+  { id: 31, text: "Amo tu compromiso" },
+  { id: 32, text: "Amo tu forma de demostrar amor" },
+  { id: 33, text: "Amo tu manera de querer bonito" },
+  { id: 34, text: "Amo tu confianza" },
+  { id: 35, text: "Amo tu apoyo incondicional" },
+  { id: 36, text: "Amo tu calidez" },
+  { id: 37, text: "Amo tu forma de hacerme sentir segura" },
+  { id: 38, text: "Amo tu forma de hablarme con cariño" },
+  { id: 39, text: "Amo tu manera de mirarme cuando sonríes" },
+  { id: 40, text: "Amo tu compañía" },
+  { id: 41, text: "Amo tu humildad" },
+  { id: 42, text: "Amo tu empatía" },
+  { id: 43, text: "Amo tu creatividad" },
+  { id: 44, text: "Amo tu entusiasmo" },
+  { id: 45, text: "Amo tu forma de sorprenderme" },
+  { id: 46, text: "Amo tu forma de cuidarnos" },
+  { id: 47, text: "Amo tu paciencia conmigo" },
+  { id: 48, text: "Amo tu manera de estar siempre" },
+  { id: 49, text: "Amo tu autenticidad" },
+  { id: 50, text: "Amo tu forma de ser tú" },
+  { id: 51, text: "Amo tu bondad" },
+  { id: 52, text: "Amo tu forma de quererme" },
+  { id: 53, text: "Amo tu tranquilidad cuando estás conmigo" },
+  { id: 54, text: "Amo tu forma de entenderme" },
+  { id: 55, text: "Amo tu apoyo diario" },
+  { id: 56, text: "Amo tu respeto por mis sentimientos" },
+  { id: 57, text: "Amo tu manera de demostrar interés" },
+  { id: 58, text: "Amo tu forma de hacerme reír" },
+  { id: 59, text: "Amo tu inteligencia" },
+  { id: 60, text: "Amo tu ternura cuando menos lo espero" },
+  { id: 61, text: "Amo tu forma de abrazar" },
+  { id: 62, text: "Amo tu manera de mirarme en silencio" },
+  { id: 63, text: "Amo tu cariño constante" },
+  { id: 64, text: "Amo tu forma de hacerme sentir especial" },
+  { id: 65, text: "Amo tu entrega" },
+  { id: 66, text: "Amo tu actitud" },
+  { id: 67, text: "Amo tu forma de cuidar mi corazón" },
+  { id: 68, text: "Amo tu manera de acompañarme" },
+  { id: 69, text: "Amo tu forma de amar sin condiciones" },
+  { id: 70, text: "Amo tu sonrisa cuando estás feliz" },
+  { id: 71, text: "Amo tu manera de demostrar que te importo" },
+  { id: 72, text: "Amo tu forma de compartir" },
+  { id: 73, text: "Amo tu paz" },
+  { id: 74, text: "Amo tu forma de apoyarme siempre" },
+  { id: 75, text: "Amo tu manera de hablarme bonito" },
+  { id: 76, text: "Amo tu compromiso emocional" },
+  { id: 77, text: "Amo tu forma de respetarme" },
+  { id: 78, text: "Amo tu manera de valorarme" },
+  { id: 79, text: "Amo tu presencia en mi vida" },
+  { id: 80, text: "Amo tu forma de hacerme sentir en casa" },
+  { id: 81, text: "Amo tu comprensión sin palabras" },
+  { id: 82, text: "Amo tu forma de elegirme" },
+  { id: 83, text: "Amo tu cariño sincero" },
+  { id: 84, text: "Amo tu manera de cuidarme en silencio" },
+  { id: 85, text: "Amo tu esfuerzo por mejorar" },
+  { id: 86, text: "Amo tu forma de amar de verdad" },
+  { id: 87, text: "Amo tu manera de demostrar amor" },
+  { id: 88, text: "Amo tu forma de ser real" },
+  { id: 89, text: "Amo tu manera de escucharme" },
+  { id: 90, text: "Amo tu forma de ser tan tú" },
+  { id: 91, text: "Amo tu forma de hacerme sentir amada" },
+  { id: 92, text: "Amo tu forma de acompañarme en todo" },
+  { id: 93, text: "Amo tu forma de cuidar lo nuestro" },
+  { id: 94, text: "Amo tu manera de dar amor" },
+  { id: 95, text: "Amo tu forma de respetar mis sueños" },
+  { id: 96, text: "Amo tu forma de elegirme cada día" },
+  { id: 97, text: "Amo todo lo que eres" },
+  { id: 98, text: "Amo simplemente tú" },
+  { id: 99, text: "Y eso... lo AMO" },
+  { id: 100, text: "Amo simplemente tú, y eso lo AMO" },
+];
+
+// --- Three.js Setup ---
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);
+camera.position.set(0, 0, 120);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+// --- Background star field (distant) ---
+const bgGeo = new THREE.BufferGeometry();
+const bgCount = 3000;
+const bgPos = new Float32Array(bgCount * 3);
+for (let i = 0; i < bgCount; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  const r = 500 + Math.random() * 300;
+  bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+  bgPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+  bgPos[i * 3 + 2] = r * Math.cos(phi);
+}
+bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+const bgMat = new THREE.PointsMaterial({
+  color: 0xc8a0b8,
+  size: 0.5,
+  transparent: true,
+  opacity: 0.5,
+  sizeAttenuation: true
+});
+scene.add(new THREE.Points(bgGeo, bgMat));
+
+// --- Nebula / atmosphere ---
+const nebulaGeo = new THREE.SphereGeometry(200, 32, 32);
+const nebulaMat = new THREE.MeshBasicMaterial({
+  color: 0x180510,
+  side: THREE.BackSide,
+  transparent: true,
+  opacity: 0.85,
+});
+scene.add(new THREE.Mesh(nebulaGeo, nebulaMat));
+
+// --- Star shader material (glow effect) ---
+const starVertexShader = `
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+  void main() {
+    vNormal = normalize(normalMatrix * normal);
+    vPosition = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const starFragmentShader = `
+  uniform vec3 glowColor;
+  uniform float intensity;
+  varying vec3 vNormal;
+  void main() {
+    float glow = pow(1.0 - abs(dot(vNormal, vec3(0.0, 0.0, 1.0))), 2.0);
+    vec3 col = glowColor + glow * glowColor * intensity;
+    gl_FragColor = vec4(col, 0.92 + glow * 0.08);
+  }
+`;
+
+// Color palette for stars — romantic rose, blush, gold, crimson, lavender-rose
+const starColors = [
+  new THREE.Color(0xffd6e0), // blush rosa
+  new THREE.Color(0xffc2d4), // rosa pálido
+  new THREE.Color(0xffb3c6), // rosa medio
+  new THREE.Color(0xffe8d0), // melocotón dorado
+  new THREE.Color(0xffecd2), // crema dorada
+  new THREE.Color(0xf9c5d1), // rosa empolvado
+  new THREE.Color(0xe8a0b0), // rosa oscuro suave
+  new THREE.Color(0xffdde6), // blanco rosado
+];
+
+// --- Generate 100 love stars ---
+const stars = [];
+const starGroup = new THREE.Group();
+scene.add(starGroup);
+
+function fibonacciSphere(count, radius) {
+  const points = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (i / (count - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const theta = golden * i;
+    const jitter = (Math.random() - 0.5) * 0.3;
+    const rVaried = radius * (0.5 + Math.random() * 0.7);
+    points.push(new THREE.Vector3(
+      r * Math.cos(theta) * rVaried + (Math.random() - 0.5) * 10,
+      y * rVaried + (Math.random() - 0.5) * 10,
+      r * Math.sin(theta) * rVaried + (Math.random() - 0.5) * 10
+    ));
+  }
+  return points;
+}
+
+const positions = fibonacciSphere(100, 55);
+
+for (let i = 0; i < 100; i++) {
+  const size = 0.25 + Math.random() * 0.55;
+  const geo = new THREE.SphereGeometry(size, 12, 12);
+  const color = starColors[Math.floor(Math.random() * starColors.length)];
+  
+  // Core bright mesh
+  const coreMat = new THREE.MeshBasicMaterial({
+    color: color,
+    transparent: true,
+    opacity: 0.92,
+  });
+  const core = new THREE.Mesh(geo, coreMat);
+
+  // Outer glow sphere
+  const glowGeo = new THREE.SphereGeometry(size * 3.5, 12, 12);
+  const glowMat = new THREE.ShaderMaterial({
+    vertexShader: starVertexShader,
+    fragmentShader: starFragmentShader,
+    uniforms: {
+      glowColor: { value: color },
+      intensity: { value: 2.0 + Math.random() * 2.0 },
+    },
+    transparent: true,
+    side: THREE.FrontSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+
+  const starObj = new THREE.Group();
+  starObj.add(core);
+  starObj.add(glowMesh);
+  starObj.position.copy(positions[i]);
+  starObj.userData = {
+    index: i,
+    reason: REASONS[i],
+    baseScale: 1,
+    baseSize: size,
+    color: color,
+    twinklePhase: Math.random() * Math.PI * 2,
+    twinkleSpeed: 0.5 + Math.random() * 1.5,
+  };
+
+  starGroup.add(starObj);
+  stars.push(starObj);
+}
+
+// --- Raycasting ---
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hoveredStar = null;
+let selectedStar = null;
+let isAnimating = false;
+
+// Collect all core meshes for raycasting
+const raycastMeshes = stars.map(s => s.children[0]);
+
+document.addEventListener('mousemove', (e) => {
+  const cursor = document.getElementById('custom-cursor');
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+
+  if (isAnimating) return;
+
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(raycastMeshes);
+
+  if (hits.length > 0) {
+    const hit = hits[0].object.parent;
+    if (hit !== hoveredStar) {
+      if (hoveredStar && hoveredStar !== selectedStar) unhoverStar(hoveredStar);
+      hoveredStar = hit;
+      hoverStar(hit);
+    }
+    cursor.classList.add('hovering');
+  } else {
+    if (hoveredStar && hoveredStar !== selectedStar) {
+      unhoverStar(hoveredStar);
+      hoveredStar = null;
+    }
+    cursor.classList.remove('hovering');
+  }
+});
+
+function hoverStar(star) {
+  gsap.to(star.scale, { x: 1.8, y: 1.8, z: 1.8, duration: 0.4, ease: 'power2.out' });
+  gsap.to(star.children[1].material.uniforms.intensity, { value: 4.0, duration: 0.4 });
+}
+
+function unhoverStar(star) {
+  gsap.to(star.scale, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'power2.out' });
+  gsap.to(star.children[1].material.uniforms.intensity, { value: star.userData.baseIntensity || 2.0, duration: 0.5 });
+}
+
+// --- Camera controls ---
+let camTarget = new THREE.Vector3(0, 0, 0);
+let camPhi = Math.PI / 2;
+let camTheta = 0;
+let camRadius = 120;
+let isDragging = false;
+let prevMouse = { x: 0, y: 0 };
+
+document.addEventListener('mousedown', (e) => {
+  if (e.target.closest('#star-card') || e.target.closest('#bottom-ui') || e.target.closest('#title-screen')) return;
+  isDragging = true;
+  prevMouse = { x: e.clientX, y: e.clientY };
+});
+
+document.addEventListener('mouseup', () => { isDragging = false; });
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging || isAnimating) return;
+  const dx = e.clientX - prevMouse.x;
+  const dy = e.clientY - prevMouse.y;
+  camTheta -= dx * 0.005;
+  camPhi = Math.max(0.3, Math.min(Math.PI - 0.3, camPhi - dy * 0.005));
+  prevMouse = { x: e.clientX, y: e.clientY };
+  updateCameraOrbit();
+});
+
+document.addEventListener('wheel', (e) => {
+  if (isAnimating) return;
+  camRadius = Math.max(20, Math.min(180, camRadius + e.deltaY * 0.08));
+  updateCameraOrbit();
+});
+
+function updateCameraOrbit() {
+  const x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+  const y = camRadius * Math.cos(camPhi);
+  const z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+  camera.position.set(
+    camTarget.x + x,
+    camTarget.y + y,
+    camTarget.z + z
+  );
+  camera.lookAt(camTarget);
+}
+
+// --- Click on star ---
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#star-card') || e.target.closest('#bottom-ui') || e.target.closest('#title-screen')) return;
+  if (isAnimating) return;
+
+  mouse.x = (e.clientX / innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(raycastMeshes);
+
+  if (hits.length > 0) {
+    const star = hits[0].object.parent;
+    flyToStar(star);
+  }
+});
+
+function flyToStar(star) {
+  selectedStar = star;
+  isAnimating = true;
+
+  const starPos = star.position.clone();
+  const offset = starPos.clone().normalize().multiplyScalar(14);
+  const targetPos = starPos.clone().add(offset);
+
+  // Pulse the star
+  gsap.to(star.scale, { x: 2.5, y: 2.5, z: 2.5, duration: 0.6, ease: 'power2.out' });
+
+  // Camera fly
+  gsap.to(camera.position, {
+    x: targetPos.x,
+    y: targetPos.y,
+    z: targetPos.z,
+    duration: 2.2,
+    ease: 'power3.inOut',
+    onUpdate: () => { camera.lookAt(starPos); },
+    onComplete: () => {
+      isAnimating = false;
+      showCard(star.userData.reason);
+    }
+  });
+}
+
+function showCard(reason) {
+  const card = document.getElementById('star-card');
+  const numberEl = document.getElementById('card-number');
+  const textEl = document.getElementById('card-text');
+  const closeEl = document.getElementById('card-close');
+  const lineEl = document.getElementById('card-line');
+
+  numberEl.textContent = `Razón № ${reason.id} de 100`;
+  textEl.textContent = reason.text;
+
+  card.classList.add('visible');
+
+  // Reset
+  gsap.set([numberEl, textEl, closeEl], { opacity: 0, y: 15 });
+  gsap.set(lineEl, { width: 0 });
+
+  // Animate in
+  const tl = gsap.timeline();
+  tl.to(numberEl, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' })
+    .to(textEl, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.3')
+    .to(lineEl, { width: '100%', duration: 0.8, ease: 'power2.inOut' }, '-=0.4')
+    .to(closeEl, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '-=0.3');
+}
+
+function hideCard() {
+  const card = document.getElementById('star-card');
+  const numberEl = document.getElementById('card-number');
+  const textEl = document.getElementById('card-text');
+  const closeEl = document.getElementById('card-close');
+  const lineEl = document.getElementById('card-line');
+
+  gsap.to([numberEl, textEl, closeEl, lineEl], {
+    opacity: 0, y: -10, duration: 0.4, ease: 'power2.in',
+    onComplete: () => {
+      card.classList.remove('visible');
+      if (selectedStar) {
+        gsap.to(selectedStar.scale, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'power2.out' });
+        selectedStar = null;
+      }
+      // Return to overview
+      isAnimating = true;
+      gsap.to(camera.position, {
+        x: camTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta),
+        y: camTarget.y + camRadius * Math.cos(camPhi),
+        z: camTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta),
+        duration: 1.8,
+        ease: 'power3.inOut',
+        onUpdate: () => { camera.lookAt(camTarget); },
+        onComplete: () => { isAnimating = false; }
+      });
+    }
+  });
+}
+
+document.getElementById('card-close').addEventListener('click', hideCard);
+
+document.getElementById('random-btn').addEventListener('click', () => {
+  hideCard();
+  setTimeout(() => {
+    const randomStar = stars[Math.floor(Math.random() * stars.length)];
+    flyToStar(randomStar);
+  }, selectedStar ? 2500 : 100);
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  hideCard();
+  setTimeout(() => {
+    camRadius = 120; camPhi = Math.PI / 2; camTheta = 0;
+    isAnimating = true;
+    gsap.to(camera.position, {
+      x: 0, y: 0, z: 120,
+      duration: 2, ease: 'power3.inOut',
+      onUpdate: () => { camera.lookAt(new THREE.Vector3(0, 0, 0)); },
+      onComplete: () => { isAnimating = false; }
+    });
+  }, selectedStar ? 2500 : 100);
+});
+
+// --- Title screen enter ---
+document.getElementById('enter-btn').addEventListener('click', () => {
+  const titleScreen = document.getElementById('title-screen');
+  gsap.to(titleScreen, {
+    opacity: 0, duration: 1.5, ease: 'power2.inOut',
+    onComplete: () => {
+      titleScreen.style.display = 'none';
+      document.getElementById('bottom-ui').classList.add('visible');
+      document.getElementById('hint').classList.add('visible');
+      setTimeout(() => {
+        gsap.to('#hint', { opacity: 0, duration: 1.5, delay: 4 });
+      }, 100);
+    }
+  });
+});
+
+// --- Nebula particles (floating dust) ---
+const dustGeo = new THREE.BufferGeometry();
+const dustCount = 200;
+const dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3] = (Math.random() - 0.5) * 160;
+  dustPos[i * 3 + 1] = (Math.random() - 0.5) * 160;
+  dustPos[i * 3 + 2] = (Math.random() - 0.5) * 160;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({
+  color: 0xb04060,
+  size: 1.0,
+  transparent: true,
+  opacity: 0.12,
+  sizeAttenuation: true,
+  blending: THREE.AdditiveBlending,
+});
+scene.add(new THREE.Points(dustGeo, dustMat));
+
+// --- Animation loop ---
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // Twinkle effect
+  stars.forEach((star, i) => {
+    if (star === selectedStar) return;
+    const twinkle = Math.sin(t * star.userData.twinkleSpeed + star.userData.twinklePhase);
+    const baseIntensity = 1.8 + twinkle * 0.6;
+    star.userData.baseIntensity = baseIntensity;
+    if (star !== hoveredStar) {
+      star.children[1].material.uniforms.intensity.value = baseIntensity;
+      const s = 1 + twinkle * 0.04;
+      star.scale.setScalar(s);
+    }
+  });
+
+  // Slow rotation of the star group
+  if (!isAnimating && !isDragging) {
+    starGroup.rotation.y = t * 0.015;
+    starGroup.rotation.x = Math.sin(t * 0.008) * 0.05;
+  }
+
+  renderer.render(scene, camera);
+}
+
+// --- Resize handler ---
+window.addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// --- Loading complete ---
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loading = document.getElementById('loading');
+    gsap.to(loading, { opacity: 0, duration: 1, onComplete: () => loading.remove() });
+    animate();
+  }, 800);
+});
+
+animate();
+</script>
+</body>
+</html>
